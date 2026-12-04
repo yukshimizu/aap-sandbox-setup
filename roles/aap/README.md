@@ -15,6 +15,7 @@ The tested environment:
 - Red Hat Enterprise Linux 9.7 (BYOS) - x64 Gen2 on Azure
 - Red Hat Enterprise Linux 9.8 (BYOS) - x64 Gen2 on Azure
 - Ansible Automation Platform 2.6
+- Ansible Automation Platform 2.7
 
 A Red Hat Account and related Red Hat Ansible Automation Platform Subscription are requird, because you need to supply a manifest file linked to the subscription.
 
