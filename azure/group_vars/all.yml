@@ -10,7 +10,8 @@ az_ssh_public_key_path: /path_to/public_key_file # adjust with your preference
 
 purpose: demo # should not be modified
 
-az_aap_vm_image_sku: rhel-lvm97-gen2 # Red Hat Enterprise Linux 9.7 (BYOS) - x64 Gen2
+# az_aap_vm_image_sku: rhel-lvm97-gen2 # Red Hat Enterprise Linux 9.7 (BYOS) - x64 Gen2
+az_aap_vm_image_sku: rhel-lvm98-gen2 # Red Hat Enterprise Linux 9.8 (BYOS) - x64 Gen2
 az_aap_vm_size: Standard_D4s_v3 # should not be modified
 
 aap_vm_type: aap # should not be modified
