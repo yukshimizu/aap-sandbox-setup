@@ -13,6 +13,11 @@ regions:
 # Filter only objects taged with "purpose" tag as "demo"
 # filters:
 #   tag:purpose: demo
+hostnames:
+  - private-dns-name
+
+compose:
+  ansible_host: public_dns_name
 
 # Ignores 403 errors rather than failing
 strict_permissions: false
