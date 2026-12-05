@@ -9,8 +9,8 @@ aws_securitygroup_name: demo_sg
 
 purpose: demo
 
-aws_aap_instance_ami: ami-05aa2228bc2127ed2 # ami of RHEL-9.8.0_HVM-20261021-x86_64-0-Hourly2-GP3
-# aws_aap_instance_ami: ami-08d6f6b3aaa214465 # ami of RHEL-9.7.0_HVM_GA-20251030-x86_64-0-Hourly2-GP3
+aws_aap_instance_ami: ami-0d3c74f4bface326a # ami of RHEL-9.8.0_HVM-20261021-x86_64-0-Access2-GP3
+# aws_aap_instance_ami: ami-05aa2228bc2127ed2 # ami of RHEL-9.8.0_HVM-20261021-x86_64-0-Hourly2-GP3
 aws_aap_instance_size: t2.xlarge # should not be modified
 
 aap_vm_type: aap # should not be modified
