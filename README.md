@@ -16,10 +16,10 @@ This repo includes ansible playbooks and roles for setting up a sandbox environm
 
 ## Required subscriptions
 Basically, the demo environment requires to get access to Red Hat gold image, so you must have a matching Red Hat product subscription and must connect their cloud provider accounts to Red Hat.
-Please refer to the [Cloud Access user interface](https://access.redhat.com/management/cloud) or Cloud Sources on [cloud.redhat.com](https://cloud.redhat.com/) as described in [Red Hat Cloud Access program overview](https://docs.redhat.com/en/documentation/subscription_central/1-latest/html/getting_started_with_rhel_system_registration/con-red-hat-cloud-access-program-overview).
+Please refer to the [Deploy RHEL instances in a public cloud](https://docs.redhat.com/en/documentation/subscription_central/1-latest/administer-console_con_red_hat_cloud_access_program_overview) or Cloud Sources on [cloud.redhat.com](https://cloud.redhat.com/) as described in [Red Hat Cloud Access program overview](https://www.redhat.com/en/technologies/cloud-computing/cloud-access).
 
-- AWS - [Using gold images on Amazon Web Services (AWS)](https://docs.redhat.com/en/documentation/subscription_central/1-latest/html/getting_started_with_rhel_system_registration/con-red-hat-cloud-access-program-overview#assembly-using-gold-images-on-aws_system-registration-rhel)
-- Azure - [Using gold images on Azure](https://docs.redhat.com/en/documentation/subscription_central/1-latest/html/getting_started_with_rhel_system_registration/con-red-hat-cloud-access-program-overview#assembly-using-gold-images-on-azure_system-registration-rhel)
+- AWS - [Using gold images on Amazon Web Services (AWS)](https://docs.redhat.com/en/documentation/subscription_central/1-latest/administer-console_assembly_using_gold_images_on_aws)
+- Azure - [Using gold images on Azure](https://docs.redhat.com/en/documentation/subscription_central/1-latest/administer-console_assembly_using_gold_images_on_azure)
 
 Required subscriptions:
 - Red Hat Enterprise Linux for x86_64
