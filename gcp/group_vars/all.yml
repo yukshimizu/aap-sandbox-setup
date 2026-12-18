@@ -1,0 +1,20 @@
+---
+gcp_project: "{{ lookup('ansible.builtin.env', 'GCP_PROJECT') }}"
+gcp_zone: asia-northeast1-b
+gcp_region: "{{ gcp_zone.rsplit('-', 1)[0] }}"
+gcp_vpc_name: aap-sandbox
+gcp_subnet_name: aap-sandbox-subnet
+gcp_subnet_cidr: 10.2.1.0/24
+gcp_firewall_name: aap-sandbox-ingress
+gcp_network_tag: aap-sandbox
+gcp_ingress_source_ranges: [0.0.0.0/0] # Set to the trusted IPv4 CIDRs for SSH and AAP access.
+
+gcp_ssh_user: labuser
+gcp_ssh_public_key_path: /path_to/public_key_file # adjust with your preference
+gcp_aap_image: "projects/rhel-byos-cloud/global/images/rhel-9-byos-v20261215" # Set to projects/rhel-byos-cloud/global/images/IMAGE_NAME.
+gcp_aap_machine_type: e2-standard-4
+gcp_aap_boot_disk_gb: 100
+
+aap_vm_name: aap01
+aap_vm_type: aap
+purpose: demo

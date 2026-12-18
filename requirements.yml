@@ -2,4 +2,5 @@
 collections:
   - amazon.aws
   - azure.azcollection
+  - google.cloud
   - redhat.rhel_system_roles

@@ -14,6 +14,13 @@
       - rhsm_passwd
     fail_msg: "Required variables not set"
 
+- name: Ensure subscription-manager package is installed
+  ansible.builtin.dnf:
+    name:
+      - subscription-manager
+    state: present
+  become: true
+
 - name: Register to Red Hat Subscription Management
   redhat.rhel_system_roles.redhat_subscription:
     state: present
@@ -46,7 +53,7 @@
     update_only: true
   become: true
 
-- name: Install ansible-core packages
+- name: Install ansible-core package
   ansible.builtin.dnf:
     name:
       - ansible-core

@@ -1,0 +1,43 @@
+---
+- name: Delete the AAP VM on GCP
+  hosts: localhost
+  gather_facts: false
+
+  tasks:
+    - name: Fail if variables not defined
+      ansible.builtin.assert:
+        that:
+          - gcp_project | length > 0
+          - gcp_zone is defined
+          - aap_vm_name is defined
+          - aap_vm_type is defined
+          - purpose is defined
+        fail_msg: "Required variables not set"
+
+    - name: Check if the VM is already provisioned
+      google.cloud.gcp_compute_instance_info:
+        project: "{{ gcp_project }}"
+        auth_kind: application
+        zone: "{{ gcp_zone }}"
+        filters:
+          - "name = {{ aap_vm_name }}"
+      register: existing_vm
+
+    - name: Verify the VM belongs to this sandbox
+      ansible.builtin.assert:
+        that:
+          - (item.labels | default({})).get('purpose') == purpose
+          - (item.labels | default({})).get('type') == aap_vm_type
+        fail_msg: "VM {{ aap_vm_name }} has unexpected labels. Verify its identity before deleting it."
+      loop: "{{ existing_vm.resources }}"
+      loop_control:
+        label: "{{ item.name }}"
+
+    - name: Delete the VM
+      google.cloud.gcp_compute_instance:
+        project: "{{ gcp_project }}"
+        auth_kind: application
+        name: "{{ aap_vm_name }}"
+        zone: "{{ gcp_zone }}"
+        state: absent
+      when: existing_vm.resources | length > 0

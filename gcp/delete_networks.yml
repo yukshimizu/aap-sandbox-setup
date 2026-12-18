@@ -1,0 +1,42 @@
+---
+- name: Delete a Virtual Private Cloud (VPC)
+  hosts: localhost
+  gather_facts: false
+
+  tasks:
+    - name: Fail if variables not defined
+      ansible.builtin.assert:
+        that:
+          - gcp_project | length > 0
+          - gcp_vpc_name is defined
+          - gcp_region is defined
+          - gcp_subnet_name is defined
+          - gcp_subnet_cidr is defined
+          - gcp_firewall_name is defined
+        fail_msg: "Required variables not set"
+
+    - name: Delete the subnet
+      google.cloud.gcp_compute_subnetwork:
+        project: "{{ gcp_project }}"
+        auth_kind: application
+        name: "{{ gcp_subnet_name }}"
+        region: "{{ gcp_region }}"
+        network:
+          selfLink: "https://www.googleapis.com/compute/v1/projects/{{ gcp_project }}/global/networks/{{ gcp_vpc_name }}"
+        ip_cidr_range: "{{ gcp_subnet_cidr }}"
+        state: absent
+
+    - name: Delete the firewall rule
+      google.cloud.gcp_compute_firewall:
+        project: "{{ gcp_project }}"
+        auth_kind: application
+        name: "{{ gcp_firewall_name }}"
+        state: absent
+
+    - name: Delete the VPC
+      google.cloud.gcp_compute_network:
+        project: "{{ gcp_project }}"
+        auth_kind: application
+        name: "{{ gcp_vpc_name }}"
+        auto_create_subnetworks: false
+        state: absent

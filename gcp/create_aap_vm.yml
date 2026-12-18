@@ -1,0 +1,141 @@
+---
+- name: Create an AAP VM on GCP
+  hosts: localhost
+  gather_facts: false
+
+  tasks:
+    - name: Fail if variables not defined
+      ansible.builtin.assert:
+        that:
+          - gcp_project | length > 0
+          - gcp_zone is defined
+          - gcp_region is defined
+          - gcp_vpc_name is defined
+          - gcp_subnet_name is defined
+          - gcp_network_tag is defined
+          - gcp_ssh_user is defined
+          - gcp_ssh_public_key_path is defined
+          - gcp_aap_machine_type is defined
+          - gcp_aap_boot_disk_gb is defined
+          - aap_vm_name is defined
+          - aap_vm_type is defined
+          - purpose is defined
+          - gcp_aap_image | length > 0
+        fail_msg: Set GCP_PROJECT and configure the RHEL image and AAP installer in group_vars/all.yml.
+
+    - name: Check if the VM is already provisioned
+      google.cloud.gcp_compute_instance_info:
+        project: "{{ gcp_project }}"
+        auth_kind: application
+        zone: "{{ gcp_zone }}"
+        filters:
+          - "name = {{ aap_vm_name }}"
+      register: existing_vm
+
+    - name: Verify the existing VM belongs to this sandbox
+      ansible.builtin.assert:
+        that:
+          - (item.labels | default({})).get('purpose') == purpose
+          - (item.labels | default({})).get('type') == aap_vm_type
+          - item.status == 'RUNNING'
+        fail_msg: "VM {{ aap_vm_name }} already exists. Check its labels and ensure it is running before retrying."
+      loop: "{{ existing_vm.resources }}"
+      loop_control:
+        label: "{{ item.name }}"
+
+    - name: Create the VM
+      google.cloud.gcp_compute_instance:
+        project: "{{ gcp_project }}"
+        auth_kind: application
+        name: "{{ aap_vm_name }}"
+        zone: "{{ gcp_zone }}"
+        machine_type: "{{ gcp_aap_machine_type }}"
+        disks:
+          - boot: true
+            auto_delete: true
+            initialize_params:
+              source_image: "{{ gcp_aap_image }}"
+              disk_size_gb: "{{ gcp_aap_boot_disk_gb }}"
+              disk_type: pd-balanced
+        network_interfaces:
+          - network:
+              selfLink: "https://www.googleapis.com/compute/v1/projects/{{ gcp_project }}/global/networks/{{ gcp_vpc_name }}"
+            subnetwork:
+              selfLink: "https://www.googleapis.com/compute/v1/projects/{{ gcp_project }}/regions/{{ gcp_region }}/subnetworks/{{ gcp_subnet_name }}"
+            access_configs:
+              - name: External NAT
+                type: ONE_TO_ONE_NAT
+        metadata:
+          enable-oslogin: "FALSE"
+          block-project-ssh-keys: "TRUE"
+          ssh-keys: "{{ gcp_ssh_user }}:{{ lookup('ansible.builtin.file', gcp_ssh_public_key_path) }}"
+        labels:
+          purpose: "{{ purpose }}"
+          type: "{{ aap_vm_type }}"
+        tags:
+          items:
+            - "{{ gcp_network_tag }}"
+        state: present
+      register: gcp_instance
+      when: existing_vm.resources | length == 0
+
+    - name: Prepare the VM for AAP installation
+      when: not ansible_check_mode
+      vars:
+        gcp_vm: "{{ existing_vm.resources[0] if existing_vm.resources else gcp_instance }}"
+        gcp_public_ip: "{{ gcp_vm.networkInterfaces[0].accessConfigs[0].natIP | default('') }}"
+      block:
+        - name: Verify the VM has an external IP
+          ansible.builtin.assert:
+            that: gcp_public_ip | length > 0
+            fail_msg: "VM {{ aap_vm_name }} needs an external IP for SSH from the control node."
+
+        - name: Add the VM to the AAP install group
+          ansible.builtin.add_host:
+            name: "{{ gcp_public_ip }}"
+            groups: aap
+            ansible_user: "{{ gcp_ssh_user }}"
+
+        - name: Output the IP of the VM
+          ansible.builtin.debug:
+            msg:
+              - "Public IP for the VM: {{ gcp_public_ip }}"
+              - "Private IP for the VM: {{ gcp_vm.networkInterfaces[0].networkIP }}"
+
+- name: Configure AAP server
+  hosts: aap
+  gather_facts: false
+
+  vars_prompt:
+    - name: rhsm_username
+      prompt: "What is your Red Hat login name?"
+      private: false
+    - name: rhsm_passwd
+      prompt: "What is your Red Hat login password?"
+    - name: aap_admin_passwd
+      prompt: "Enter your AAP admin password"
+    - name: aap_pg_passwd
+      prompt: "Enter your PostgreSQL password for AAP"
+
+  pre_tasks:
+    - name: Wait until Ansible can log in over SSH
+      ansible.builtin.wait_for_connection:
+        timeout: 600
+
+    - name: Gather VM facts
+      ansible.builtin.setup:
+
+    - name: Read the VM's internal DNS name
+      ansible.builtin.uri:
+        url: http://metadata.google.internal/computeMetadata/v1/instance/hostname
+        headers:
+          Metadata-Flavor: Google
+        return_content: true
+        use_proxy: false
+      register: gcp_internal_hostname
+
+  roles:
+    - role: aap
+      vars:
+        aap_private_dns_name: "{{ gcp_internal_hostname.content | trim }}"
+        aap_base_dir: "{{ ansible_facts.user_dir }}"

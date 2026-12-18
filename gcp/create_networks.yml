@@ -1,0 +1,58 @@
+---
+- name: Create a Virtual Private Cloud (VPC)
+  hosts: localhost
+  gather_facts: false
+
+  tasks:
+    - name: Fail if variables not defined
+      ansible.builtin.assert:
+        that:
+          - gcp_project | length > 0
+          - gcp_vpc_name is defined
+          - gcp_region is defined
+          - gcp_subnet_name is defined
+          - gcp_subnet_cidr is defined
+          - gcp_firewall_name is defined
+          - gcp_network_tag is defined
+          - gcp_ingress_source_ranges is defined
+          - gcp_ingress_source_ranges | type_debug == 'list'
+          - gcp_ingress_source_ranges | length > 0
+        fail_msg: Set GCP_PROJECT and configure gcp_ingress_source_ranges in group_vars/all.yml.
+
+    - name: Create a VPC
+      google.cloud.gcp_compute_network:
+        project: "{{ gcp_project }}"
+        auth_kind: application
+        name: "{{ gcp_vpc_name }}"
+        auto_create_subnetworks: false
+        state: present
+      register: gcp_vpc
+
+    - name: Create a subnet
+      google.cloud.gcp_compute_subnetwork:
+        project: "{{ gcp_project }}"
+        auth_kind: application
+        name: "{{ gcp_subnet_name }}"
+        region: "{{ gcp_region }}"
+        network: "{{ gcp_vpc }}"
+        ip_cidr_range: "{{ gcp_subnet_cidr }}"
+        state: present
+
+    - name: Create an ingress firewall rule
+      google.cloud.gcp_compute_firewall:
+        project: "{{ gcp_project }}"
+        auth_kind: application
+        name: "{{ gcp_firewall_name }}"
+        network: "{{ gcp_vpc }}"
+        direction: INGRESS
+        target_tags:
+          - "{{ gcp_network_tag }}"
+        source_ranges: "{{ gcp_ingress_source_ranges }}"
+        allowed:
+          - ip_protocol: tcp
+            ports:
+              - "22"
+              - "80"
+              - "443"
+              - "27199"
+        state: present
